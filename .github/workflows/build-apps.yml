@@ -89,8 +89,9 @@ jobs:
           cd "$SRC"
           node tools/apply-branding.mjs
           cd desktop
-          npm install --no-audit --no-fund
-          npm run dist
+          npm install --no-audit --no-fund || (sleep 20 && npm install --no-audit --no-fund)
+          # (electron-builder downloads Electron from GitHub: a network blip there shouldn't sink the release)
+          for i in 1 2 3; do npm run dist && break; if [ "$i" = 3 ]; then exit 1; fi; echo "dist failed, retrying in 30s"; sleep 30; done
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp release/*.exe "$GITHUB_WORKSPACE/out/pc-app-setup.exe"
       - uses: actions/upload-artifact@v4
