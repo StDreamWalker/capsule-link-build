@@ -78,7 +78,7 @@ jobs:
       - name: Unpack the project
         shell: bash
         run: |
-          if [ -f capsule-link.zip ]; then unzip -q capsule-link.zip -d unpacked; SRC=unpacked/capsule-link; else SRC=.; fi
+          if [ -f capsule-link.zip ]; then if command -v unzip >/dev/null; then unzip -q capsule-link.zip -d unpacked; else 7z x -y -ounpacked capsule-link.zip >/dev/null; fi; SRC=unpacked/capsule-link; else SRC=.; fi
           if [ -d branding ]; then cp -r branding "$SRC/branding"; fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
